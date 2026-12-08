@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#06070B</color>
+    <color name="bg_soft">#0B0D14</color>
+    <color name="glass_fill">#14FFFFFF</color>
+    <color name="glass_fill_strong">#22FFFFFF</color>
+    <color name="glass_stroke">#2EFFFFFF</color>
+    <color name="text">#F4F6FB</color>
+    <color name="text_muted">#9DA6B8</color>
+    <color name="accent">#7FB0FF</color>
+    <color name="accent_2">#A98BFF</color>
+    <color name="green">#5BE39B</color>
+    <color name="warn">#FFB86B</color>
+    <color name="danger">#FF6B7A</color>
+    <color name="scrim">#B3000000</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+</resources>
