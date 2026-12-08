@@ -729,7 +729,11 @@ class PlayerActivity : AppCompatActivity() {
 
             override fun onBoostEnd() {
                 boosting = false
-                engine.setRate(baseRate)
+                engine.setRate(baseRate, force = true)
+                // повторно, если VLC не применил скорость мгновенно
+                handler.postDelayed({
+                    if (!boosting) engine.setRate(baseRate, force = true)
+                }, 150)
                 hideHudDelayed(400)
             }
 
@@ -742,6 +746,11 @@ class PlayerActivity : AppCompatActivity() {
             }
 
             override fun onGestureEnd() {
+                // Страховка: если по какой-то причине UP не дошёл, ускорение всё равно снимаем
+                if (boosting) {
+                    boosting = false
+                    engine.setRate(baseRate, force = true)
+                }
                 if (!boosting) hideHudDelayed(450)
                 scheduleHideLevels()
             }
@@ -873,12 +882,13 @@ class PlayerActivity : AppCompatActivity() {
         centerHud.animate().cancel()
         centerHud.visibility = View.VISIBLE
         centerHud.alpha = 1f
-        if (autoHideMs > 0) hideHudDelayed(autoHideMs)
+        // Страховка от «залипшей» плашки: если жест не завершился, скрываем сами
+        hideHudDelayed(if (autoHideMs > 0) autoHideMs else 6000)
     }
 
     internal fun hideHudDelayed(ms: Int) {
         handler.postDelayed({
-            if (!boosting && !dragging) centerHud.animate().alpha(0f).setDuration(200)
+            if (!dragging) centerHud.animate().alpha(0f).setDuration(200)
                 .withEndAction { centerHud.visibility = View.GONE }.start()
         }, ms.toLong())
     }

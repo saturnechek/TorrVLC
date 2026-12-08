@@ -1,4 +1,4 @@
-name: Build APK
+﻿name: Build APK
 
 on:
   push:
@@ -32,22 +32,22 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.1.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.2.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: TorrVLC-debug
-          path: TorrVLC-3.1.apk
+          path: TorrVLC-3.2.apk
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.1
-          name: TorrVLC 3.1
+          tag_name: v3.2
+          name: TorrVLC 3.2
           body: |
-            Android-плеер для Lampa + TorrServer (libVLC).
-            Изменения: layout по уровню паузы, вертикальные слайдеры, статистика,
-            встроенный список торрентов TorrServer, передача позиции в Lampa.
-          files: TorrVLC-3.1.apk
+            Android-РїР»РµРµСЂ РґР»СЏ Lampa + TorrServer (libVLC).
+            РР·РјРµРЅРµРЅРёСЏ: layout РїРѕ СѓСЂРѕРІРЅСЋ РїР°СѓР·С‹, РІРµСЂС‚РёРєР°Р»СЊРЅС‹Рµ СЃР»Р°Р№РґРµСЂС‹, СЃС‚Р°С‚РёСЃС‚РёРєР°,
+            РІСЃС‚СЂРѕРµРЅРЅС‹Р№ СЃРїРёСЃРѕРє С‚РѕСЂСЂРµРЅС‚РѕРІ TorrServer, РїРµСЂРµРґР°С‡Р° РїРѕР·РёС†РёРё РІ Lampa.
+          files: TorrVLC-3.2.apk
           make_latest: true

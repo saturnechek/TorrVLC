@@ -158,11 +158,11 @@ class VlcEngine(context: Context) {
         seekTo(t)
     }
 
-    fun setRate(rate: Float) {
+    fun setRate(rate: Float, force: Boolean = false) {
         runCatching {
             val p = player ?: return
             // Не дёргаем аудиовыход, если скорость не изменилась
-            if (Math.abs(p.rate - rate) < 0.02f) return
+            if (!force && Math.abs(p.rate - rate) < 0.02f) return
             p.setRate(rate)
         }
     }
