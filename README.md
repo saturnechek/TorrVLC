@@ -4,7 +4,7 @@ Android-плеер для связки **Lampa + TorrServer**. Работает 
 
 Движок — **libVLC 3.6** (VLC): MKV/AVI/TS/MOV, HEVC, AV1, DTS/AC3/EAC3, HLS, битые файлы, аппаратное декодирование. Это принципиально другая всеядность, чем у Media3/ExoPlayer.
 
-Готовый APK: **[`TorrVLC-3.1.apk`](TorrVLC-3.1.apk)** (debug-подпись, ставится поверх такой же debug-сборки).
+Готовый APK: **[GitHub Releases](https://github.com/saturnechek/TorrVLC/releases)** (debug-подпись, ставится поверх такой же debug-сборки).
 
 ## Скриншоты
 
