@@ -53,9 +53,12 @@ object Fmt {
         return String.format(Locale.US, "%s%d:%02d", sign, s / 60, s % 60)
     }
 
-    /** «1 ч 23 мин» / «23 мин» для статистики */
+    /** «1 ч 23 мин» / «23 мин» / «52 сек» для статистики */
     fun watch(ms: Long): String {
-        val totalMin = (ms / 60_000).coerceAtLeast(0)
+        if (ms <= 0) return "0 мин"
+        val totalSec = ms / 1000
+        if (totalSec < 60) return "$totalSec сек"
+        val totalMin = totalSec / 60
         if (totalMin < 60) return "$totalMin мин"
         val h = totalMin / 60
         val m = totalMin % 60
