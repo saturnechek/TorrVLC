@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,8 +31,23 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.1.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: TorrVLC-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: TorrVLC-3.1.apk
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.1
+          name: TorrVLC 3.1
+          body: |
+            Android-плеер для Lampa + TorrServer (libVLC).
+            Изменения: layout по уровню паузы, вертикальные слайдеры, статистика,
+            встроенный список торрентов TorrServer, передача позиции в Lampa.
+          files: TorrVLC-3.1.apk
+          make_latest: true
