@@ -108,6 +108,7 @@ class PlayerActivity : AppCompatActivity() {
     private var uiVisible = true
     private var locked = false
     private var boosting = false
+    private var levelHidUi = false
     private var trackPrefsApplied = false
     private var endReached = false
     private var switching = false
@@ -894,14 +895,33 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private val hideLevels = Runnable {
+        handler.removeCallbacks(restoreLevelUi)
         brightnessPanel.animate().alpha(0f).setDuration(200)
             .withEndAction { brightnessPanel.visibility = View.GONE }.start()
         volumePanel.animate().alpha(0f).setDuration(200)
             .withEndAction { volumePanel.visibility = View.GONE }.start()
+        handler.postDelayed(restoreLevelUi, 260)
+    }
+
+    /** Возвращает открытые элементы управления после того, как ползунок уровня скрылся. */
+    private val restoreLevelUi = Runnable {
+        if (levelHidUi && !locked &&
+            brightnessPanel.visibility != View.VISIBLE &&
+            volumePanel.visibility != View.VISIBLE
+        ) {
+            levelHidUi = false
+            showUi()
+        }
     }
 
     private fun showLevel(brightness: Boolean, fraction: Float) {
         handler.removeCallbacks(hideLevels)
+        handler.removeCallbacks(restoreLevelUi)
+        // Ползунок не должен наезжать на открытый интерфейс — убираем его на время регулировки
+        if (uiVisible && !locked) {
+            levelHidUi = true
+            hideUi()
+        }
         val panel = if (brightness) brightnessPanel else volumePanel
         val other = if (brightness) volumePanel else brightnessPanel
         if (other.visibility == View.VISIBLE) {
@@ -1212,7 +1232,9 @@ class PlayerActivity : AppCompatActivity() {
         centerHud.visibility = View.GONE
         brightnessPanel.visibility = View.GONE
         volumePanel.visibility = View.GONE
+        levelHidUi = false
         handler.removeCallbacks(hideRunnable)
+        handler.removeCallbacks(restoreLevelUi)
     }
 
     private fun unlock() {
