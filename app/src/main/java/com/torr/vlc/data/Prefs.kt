@@ -49,10 +49,10 @@ class Prefs(context: Context) {
         get() = sp.getInt("buffer_sec", 4).coerceIn(1, 30)
         set(v) = sp.edit().putInt("buffer_sec", v.coerceIn(1, 30)).apply()
 
-    /** 0 = выкл, 1 = FSR, 2 = FSR+ */
-    var enhancement: Int
-        get() = sp.getInt("enhance", 1)
-        set(v) = sp.edit().putInt("enhance", v).apply()
+    /** 0 = выкл (билинейный), 1 = bicubic, 2 = Lanczos3, 3 = FSR 1.0, 4 = Anime4K */
+    var upscale: Int
+        get() = sp.getInt("upscale", 3)
+        set(v) = sp.edit().putInt("upscale", v).apply()
 
     /** 0 = стандартный, 1 = обрезать, 2 = растянуть */
     var frameMode: Int

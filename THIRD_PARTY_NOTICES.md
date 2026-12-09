@@ -13,3 +13,11 @@
 ## Kotlin / Kotlin Coroutines
 - https://kotlinlang.org
 - Лицензия: Apache License 2.0
+
+## FSR 1.0 (EASU / RCAS)
+- Алгоритм: AMD FidelityFX Super Resolution 1.0, https://github.com/GPUOpen-Effects/FidelityFX-FSR
+- Порт на GLSL ES выполнен для TorrVLC, исходная реализация — MIT License, Copyright (c) 2021 Advanced Micro Devices, Inc.
+
+## Anime4K
+- Алгоритм: https://github.com/bloc97/Anime4K
+- Одиночный проход-адаптация фильтра Upscale Original x2, MIT License, Copyright (c) 2019-2021 bloc97

@@ -36,6 +36,17 @@
     <string name="enhance_fsr">FSR</string>
     <string name="enhance_fsr_plus">FSR+</string>
     <string name="enhancement">Улучшение видео</string>
+    <string name="upscale_method">Апскейл</string>
+    <string name="upscale_off">Билинейный</string>
+    <string name="upscale_off_sub">Без обработки, как отдаёт VLC</string>
+    <string name="upscale_bicubic">Bicubic</string>
+    <string name="upscale_bicubic_sub">Мягкий апскейл без «звона»</string>
+    <string name="upscale_lanczos">Lanczos3</string>
+    <string name="upscale_lanczos_sub">Максимум деталей, самый тяжёлый</string>
+    <string name="upscale_fsr">FSR 1.0</string>
+    <string name="upscale_fsr_sub">EASU + RCAS: адаптивный апскейл AMD</string>
+    <string name="upscale_anime">Anime4K</string>
+    <string name="upscale_anime_sub">Усиление контуров для аниме и мультфильмов</string>
     <string name="audio_delay">Смещение звука</string>
     <string name="sub_delay">Смещение субтитров</string>
     <string name="buffering">Буферизация…</string>

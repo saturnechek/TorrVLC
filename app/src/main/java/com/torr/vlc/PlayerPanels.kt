@@ -114,17 +114,19 @@ internal fun PlayerActivity.showVideo() {
         )
     }
 
-    sheet.section(getString(R.string.enhancement))
-    sheet.chips(
-        listOf(getString(R.string.enhance_off), getString(R.string.enhance_fsr), getString(R.string.enhance_fsr_plus)),
-        prefs.enhancement
-    ) { preset ->
-        applyEnhancement(preset)
-        showHud(getString(R.string.enhancement), when (preset) {
-            0 -> getString(R.string.enhance_off)
-            2 -> getString(R.string.enhance_fsr_plus)
-            else -> getString(R.string.enhance_fsr)
-        }, 900)
+    sheet.section(getString(R.string.upscale_method))
+    val methods = listOf(
+        getString(R.string.upscale_off) to getString(R.string.upscale_off_sub),
+        getString(R.string.upscale_bicubic) to getString(R.string.upscale_bicubic_sub),
+        getString(R.string.upscale_lanczos) to getString(R.string.upscale_lanczos_sub),
+        getString(R.string.upscale_fsr) to getString(R.string.upscale_fsr_sub),
+        getString(R.string.upscale_anime) to getString(R.string.upscale_anime_sub)
+    )
+    methods.forEachIndexed { i, (name, sub) ->
+        sheet.row(name, sub, checked = prefs.upscale == i) {
+            applyUpscale(i)
+            showHud(getString(R.string.upscale_method), name, 900)
+        }
     }
 
     sheet.slider(

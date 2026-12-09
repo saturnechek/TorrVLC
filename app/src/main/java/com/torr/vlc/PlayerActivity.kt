@@ -168,6 +168,7 @@ class PlayerActivity : AppCompatActivity() {
         video.sharpness = prefs.sharpness
         video.saturation = prefs.saturation
         video.frameMode = prefs.frameMode
+        video.upscale = prefs.upscale
         video.setOnSurfaceTextureReady { st ->
             val w = if (video.width > 4) video.width else resources.displayMetrics.widthPixels
             val h = if (video.height > 4) video.height else resources.displayMetrics.heightPixels
@@ -1069,17 +1070,9 @@ class PlayerActivity : AppCompatActivity() {
     internal fun scaleFor(mode: Int): MediaPlayer.ScaleType =
         MediaPlayer.ScaleType.SURFACE_BEST_FIT
 
-    internal fun applyEnhancement(preset: Int) {
-        val (sharp, sat) = when (preset) {
-            0 -> 0f to 1f
-            2 -> 0.62f to 1.06f
-            else -> 0.36f to 1.02f
-        }
-        prefs.enhancement = preset
-        prefs.sharpness = sharp
-        prefs.saturation = sat
-        video.sharpness = sharp
-        video.saturation = sat
+    internal fun applyUpscale(mode: Int) {
+        prefs.upscale = mode
+        video.upscale = mode
     }
 
     internal fun setFrameMode(mode: Int) {

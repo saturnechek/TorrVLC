@@ -66,6 +66,14 @@ class PlayerGestures(
     }
 
     override fun onTouch(v: View, e: MotionEvent): Boolean {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN && e.y < view.dp(56)) {
+            // Верхняя кромка экрана — не перехватываем: свайп оттуда должен
+            // открывать системную шторку, а не менять яркость/громкость.
+            view.removeCallbacks(longPress)
+            mode = NONE
+            moved = false
+            return false
+        }
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.x; downY = e.y; downAt = System.currentTimeMillis()

@@ -60,12 +60,12 @@ class GlassSheet(context: Context) {
     private val ctx = context
     private val root = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        background = context.shape(Color.parseColor("#F2131622"), 26f, Color.parseColor("#33FFFFFF"))
-        setPadding(context.dp(18), context.dp(10), context.dp(18), context.dp(18))
+        setPadding(context.dp(18), 0, context.dp(18), context.dp(16))
     }
 
     private val scroll = ScrollView(context).apply {
         isFillViewport = true
+        clipToPadding = false
         addView(root, ViewGroup.LayoutParams(-1, -2))
     }
 
@@ -82,10 +82,20 @@ class GlassSheet(context: Context) {
             addView(handle, FrameLayout.LayoutParams(context.dp(38), context.dp(4), Gravity.CENTER))
             setPadding(0, context.dp(8), 0, context.dp(4))
         }
-        val container = LinearLayout(context).apply {
+        // Скруглённая карточка: фон на ней, а не на прокручиваемом содержимом,
+        // чтобы нижние углы не срезались при длинном списке.
+        val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            background = context.shape(Color.parseColor("#F2131622"), 26f)
+            clipToOutline = true
             addView(handleWrap, LinearLayout.LayoutParams(-1, -2))
             addView(scroll, LinearLayout.LayoutParams(-1, -2))
+        }
+        val container = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(card, LinearLayout.LayoutParams(-1, -2))
+            // прозрачный отступ снизу: нижние скругления остаются видимыми
+            addView(View(context), LinearLayout.LayoutParams(-1, context.dp(12)))
         }
         dialog.setContentView(container)
         // не даём шторке раскрыться на весь экран
@@ -321,7 +331,8 @@ class GlassSheet(context: Context) {
 
     fun show() {
         val dm = ctx.resources.displayMetrics
-        val maxH = (dm.heightPixels * 0.80f).toInt()
+        // в альбомной ориентации даём шторке больше высоты, чтобы ничего не прижималось к краю
+        val maxH = (dm.heightPixels * 0.88f).toInt()
         runCatching {
             scroll.measure(
                 View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.AT_MOST),
@@ -331,6 +342,7 @@ class GlassSheet(context: Context) {
                 scroll.layoutParams = scroll.layoutParams.apply { height = maxH }
             }
         }
+        runCatching { dialog.behavior.maxWidth = dm.widthPixels }
         dialog.window?.let { w ->
             androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)

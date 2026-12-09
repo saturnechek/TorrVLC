@@ -32,22 +32,27 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.3.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.4.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: TorrVLC-debug
-          path: TorrVLC-3.3.apk
+          path: TorrVLC-3.4.apk
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.3
-          name: TorrVLC 3.3
+          tag_name: v3.4
+          name: TorrVLC 3.4
           body: |
             Android-плеер для Lampa + TorrServer (libVLC).
-            Исправлено: ползунки яркости и звука больше не наезжают на открытый интерфейс.
-            Ранее: ускорение по удержанию не залипает, плашка перемотки скрывается.
-          files: TorrVLC-3.3.apk
+
+            Новое: выбор апскейла — Bicubic, Lanczos3, FSR 1.0 (EASU + RCAS), Anime4K.
+            Жесты больше не перехватывают верхнюю кромку экрана, шторка открывается.
+            Исправлена геометрия нижних шторок: полная ширина, видимые нижние углы.
+
+            Ранее: ползунки яркости и звука не наезжают на интерфейс, ускорение по
+            удержанию не залипает, плашка перемотки скрывается.
+          files: TorrVLC-3.4.apk
           make_latest: true
