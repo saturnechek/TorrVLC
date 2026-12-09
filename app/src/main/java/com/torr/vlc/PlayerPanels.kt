@@ -94,8 +94,10 @@ internal fun PlayerActivity.showSpeed() {
 }
 
 internal fun PlayerActivity.showVideo() {
-    val sheet = GlassSheet(this)
-    sheet.title(getString(R.string.video), "Применяется сразу, без перезапуска")
+    val sheet = GlassSheet(this, dimAmount = 0f)
+    previewVideoClean(true)
+    sheet.onDismiss = { previewVideoClean(false) }
+    sheet.title(getString(R.string.video), upscaleInfo())
 
     sheet.section(getString(R.string.frame_mode))
     sheet.chips(

@@ -47,11 +47,11 @@ fun Context.shape(fill: Int, radiusDp: Float, stroke: Int? = null): GradientDraw
  * Стеклянная нижняя шторка, собранная кодом: заголовок, секции, строки,
  * чипы, слайдеры. Никаких XML на каждый диалог.
  */
-class GlassSheet(context: Context) {
+class GlassSheet(context: Context, private val dimAmount: Float = 0.35f) {
 
     val dialog = BottomSheetDialog(context).apply {
         setCanceledOnTouchOutside(true)
-        window?.setDimAmount(0.35f)
+        window?.setDimAmount(dimAmount)
         window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
 
@@ -344,6 +344,7 @@ class GlassSheet(context: Context) {
         }
         runCatching { dialog.behavior.maxWidth = dm.widthPixels }
         dialog.window?.let { w ->
+            w.setDimAmount(dimAmount)
             androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
             val c = androidx.core.view.WindowInsetsControllerCompat(w, w.decorView)

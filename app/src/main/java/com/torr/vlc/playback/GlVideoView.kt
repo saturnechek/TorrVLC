@@ -217,30 +217,47 @@ class GlVideoView @JvmOverloads constructor(
 
         private val bicubicSrc = extHeader + """
 
-            vec4 cubicWeights(float x) {
-                float x2 = x * x;
-                float x3 = x2 * x;
-                return vec4(
-                    -0.5 * x3 + x2 - 0.5 * x,
-                     1.5 * x3 - 2.5 * x2 + 1.0,
-                    -1.5 * x3 + 2.0 * x2 + 0.5 * x,
-                     0.5 * x3 - 0.5 * x2
-                );
-            }
-
             void main() {
                 vec2 pos = srcPos() - 0.5;
                 vec2 base = floor(pos);
                 vec2 f = pos - base;
-                vec4 wx = cubicWeights(f.x);
-                vec4 wy = cubicWeights(f.y);
-                vec3 col = vec3(0.0);
-                for (int j = 0; j < 4; j++) {
-                    for (int i = 0; i < 4; i++) {
-                        vec3 s = tap(base + vec2(float(i) - 1.0, float(j) - 1.0));
-                        col += s * wx[i] * wy[j];
-                    }
-                }
+
+                float fx2 = f.x * f.x;
+                float fx3 = fx2 * f.x;
+                float wx0 = -0.5 * fx3 + fx2 - 0.5 * f.x;
+                float wx1 = 1.5 * fx3 - 2.5 * fx2 + 1.0;
+                float wx2 = -1.5 * fx3 + 2.0 * fx2 + 0.5 * f.x;
+                float wx3 = 0.5 * fx3 - 0.5 * fx2;
+
+                float fy2 = f.y * f.y;
+                float fy3 = fy2 * f.y;
+                float wy0 = -0.5 * fy3 + fy2 - 0.5 * f.y;
+                float wy1 = 1.5 * fy3 - 2.5 * fy2 + 1.0;
+                float wy2 = -1.5 * fy3 + 2.0 * fy2 + 0.5 * f.y;
+                float wy3 = 0.5 * fy3 - 0.5 * fy2;
+
+                vec3 c00 = tap(base + vec2(-1.0, -1.0));
+                vec3 c10 = tap(base + vec2( 0.0, -1.0));
+                vec3 c20 = tap(base + vec2( 1.0, -1.0));
+                vec3 c30 = tap(base + vec2( 2.0, -1.0));
+                vec3 c01 = tap(base + vec2(-1.0,  0.0));
+                vec3 c11 = tap(base + vec2( 0.0,  0.0));
+                vec3 c21 = tap(base + vec2( 1.0,  0.0));
+                vec3 c31 = tap(base + vec2( 2.0,  0.0));
+                vec3 c02 = tap(base + vec2(-1.0,  1.0));
+                vec3 c12 = tap(base + vec2( 0.0,  1.0));
+                vec3 c22 = tap(base + vec2( 1.0,  1.0));
+                vec3 c32 = tap(base + vec2( 2.0,  1.0));
+                vec3 c03 = tap(base + vec2(-1.0,  2.0));
+                vec3 c13 = tap(base + vec2( 0.0,  2.0));
+                vec3 c23 = tap(base + vec2( 1.0,  2.0));
+                vec3 c33 = tap(base + vec2( 2.0,  2.0));
+
+                vec3 col = c00 * wx0 * wy0 + c10 * wx1 * wy0 + c20 * wx2 * wy0 + c30 * wx3 * wy0
+                         + c01 * wx0 * wy1 + c11 * wx1 * wy1 + c21 * wx2 * wy1 + c31 * wx3 * wy1
+                         + c02 * wx0 * wy2 + c12 * wx1 * wy2 + c22 * wx2 * wy2 + c32 * wx3 * wy2
+                         + c03 * wx0 * wy3 + c13 * wx1 * wy3 + c23 * wx2 * wy3 + c33 * wx3 * wy3;
+
                 gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
             }
         """.trimIndent()
@@ -259,21 +276,41 @@ class GlVideoView @JvmOverloads constructor(
                 vec2 pos = srcPos() - 0.5;
                 vec2 base = floor(pos);
                 vec2 f = pos - base;
-                float wx[6];
-                float wy[6];
-                for (int i = 0; i < 6; i++) {
-                    wx[i] = lanczos(float(i) - 2.0 - f.x);
-                    wy[i] = lanczos(float(i) - 2.0 - f.y);
-                }
-                vec3 col = vec3(0.0);
-                float wsum = 0.0;
-                for (int j = 0; j < 6; j++) {
-                    for (int i = 0; i < 6; i++) {
-                        float w = wx[i] * wy[j];
-                        col += tap(base + vec2(float(i) - 2.0, float(j) - 2.0)) * w;
-                        wsum += w;
-                    }
-                }
+
+                float wx0 = lanczos(-2.0 - f.x);
+                float wx1 = lanczos(-1.0 - f.x);
+                float wx2 = lanczos( 0.0 - f.x);
+                float wx3 = lanczos( 1.0 - f.x);
+                float wx4 = lanczos( 2.0 - f.x);
+                float wx5 = lanczos( 3.0 - f.x);
+                float wy0 = lanczos(-2.0 - f.y);
+                float wy1 = lanczos(-1.0 - f.y);
+                float wy2 = lanczos( 0.0 - f.y);
+                float wy3 = lanczos( 1.0 - f.y);
+                float wy4 = lanczos( 2.0 - f.y);
+                float wy5 = lanczos( 3.0 - f.y);
+
+                vec3 r0 = tap(base + vec2(-2.0, -2.0)) * wx0 + tap(base + vec2(-1.0, -2.0)) * wx1
+                        + tap(base + vec2( 0.0, -2.0)) * wx2 + tap(base + vec2( 1.0, -2.0)) * wx3
+                        + tap(base + vec2( 2.0, -2.0)) * wx4 + tap(base + vec2( 3.0, -2.0)) * wx5;
+                vec3 r1 = tap(base + vec2(-2.0, -1.0)) * wx0 + tap(base + vec2(-1.0, -1.0)) * wx1
+                        + tap(base + vec2( 0.0, -1.0)) * wx2 + tap(base + vec2( 1.0, -1.0)) * wx3
+                        + tap(base + vec2( 2.0, -1.0)) * wx4 + tap(base + vec2( 3.0, -1.0)) * wx5;
+                vec3 r2 = tap(base + vec2(-2.0,  0.0)) * wx0 + tap(base + vec2(-1.0,  0.0)) * wx1
+                        + tap(base + vec2( 0.0,  0.0)) * wx2 + tap(base + vec2( 1.0,  0.0)) * wx3
+                        + tap(base + vec2( 2.0,  0.0)) * wx4 + tap(base + vec2( 3.0,  0.0)) * wx5;
+                vec3 r3 = tap(base + vec2(-2.0,  1.0)) * wx0 + tap(base + vec2(-1.0,  1.0)) * wx1
+                        + tap(base + vec2( 0.0,  1.0)) * wx2 + tap(base + vec2( 1.0,  1.0)) * wx3
+                        + tap(base + vec2( 2.0,  1.0)) * wx4 + tap(base + vec2( 3.0,  1.0)) * wx5;
+                vec3 r4 = tap(base + vec2(-2.0,  2.0)) * wx0 + tap(base + vec2(-1.0,  2.0)) * wx1
+                        + tap(base + vec2( 0.0,  2.0)) * wx2 + tap(base + vec2( 1.0,  2.0)) * wx3
+                        + tap(base + vec2( 2.0,  2.0)) * wx4 + tap(base + vec2( 3.0,  2.0)) * wx5;
+                vec3 r5 = tap(base + vec2(-2.0,  3.0)) * wx0 + tap(base + vec2(-1.0,  3.0)) * wx1
+                        + tap(base + vec2( 0.0,  3.0)) * wx2 + tap(base + vec2( 1.0,  3.0)) * wx3
+                        + tap(base + vec2( 2.0,  3.0)) * wx4 + tap(base + vec2( 3.0,  3.0)) * wx5;
+
+                vec3 col = r0 * wy0 + r1 * wy1 + r2 * wy2 + r3 * wy3 + r4 * wy4 + r5 * wy5;
+                float wsum = (wx0 + wx1 + wx2 + wx3 + wx4 + wx5) * (wy0 + wy1 + wy2 + wy3 + wy4 + wy5);
                 gl_FragColor = vec4(clamp(col / max(wsum, 0.0001), 0.0, 1.0), 1.0);
             }
         """.trimIndent()
@@ -432,8 +469,8 @@ class GlVideoView @JvmOverloads constructor(
 
                 float gx = (tr + 2.0 * r + br) - (tl + 2.0 * l + bl);
                 float gy = (bl + 2.0 * b + br) - (tl + 2.0 * t + tr);
-                float norm = clamp(sqrt(gx * gx + gy * gy) * 0.25, 0.0, 1.0);
-                float dval = clamp(edgePower(norm) * 0.5, 0.0, 1.0);
+                float norm = clamp(sqrt(gx * gx + gy * gy) * 0.5, 0.0, 1.0);
+                float dval = clamp(edgePower(norm) * 0.75, 0.0, 1.0);
 
                 if (dval < 0.02) {
                     gl_FragColor = vec4(c, 1.0);
@@ -675,7 +712,7 @@ class GlVideoView @JvmOverloads constructor(
                     beginPass(pRcas, 0, width, height, 1f, 1f)
                     bindSceneTex(sceneTex[0], pRcas)
                     GLES20.glUniform2f(loc(pRcas, "uTexel"), 1f / width, 1f / height)
-                    GLES20.glUniform1f(loc(pRcas, "uSharp"), (0.12f + sharp * 0.45f).coerceAtMost(0.6f))
+                    GLES20.glUniform1f(loc(pRcas, "uSharp"), (0.30f + sharp * 1.2f).coerceIn(0f, 1f))
                     GLES20.glUniform1f(loc(pRcas, "uSat"), sat)
                     drawQuad()
                     endPass()

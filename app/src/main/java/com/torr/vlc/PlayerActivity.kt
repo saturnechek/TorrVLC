@@ -777,7 +777,15 @@ class PlayerActivity : AppCompatActivity() {
 
     // ---------------- ui visibility ----------------
 
+    /** На время панели «Видео» убираем затемнение и блюр, чтобы сравнивать картинку вживую. */
+    internal fun previewVideoClean(on: Boolean) {
+        if (locked) return
+        scrim.animate().alpha(if (on) 0f else 1f).setDuration(160).start()
+        blurBackdrop.animate().alpha(if (on) 0f else 0.32f).setDuration(160).start()
+    }
+
     internal fun showUi() {
+
         if (locked) return
         uiVisible = true
         if (topBar.visibility != View.VISIBLE) {
@@ -1073,6 +1081,29 @@ class PlayerActivity : AppCompatActivity() {
     internal fun applyUpscale(mode: Int) {
         prefs.upscale = mode
         video.upscale = mode
+    }
+
+    /** «1920×1080 → 2249×1264 · 1.17×» — сразу видно, есть ли вообще что апскейлить. */
+    internal fun upscaleInfo(): String {
+        val vw = engine.videoSize().first
+        val vh = engine.videoSize().second
+        if (vw <= 0 || vh <= 0) return "Разрешение источника ещё не определено"
+        val sw = if (video.width > 4) video.width else resources.displayMetrics.widthPixels
+        val sh = if (video.height > 4) video.height else resources.displayMetrics.heightPixels
+        val videoAr = vw.toFloat() / vh
+        val viewAr = sw.toFloat() / sh
+        val cw: Float
+        val ch: Float
+        if (videoAr > viewAr) {
+            cw = sw.toFloat()
+            ch = cw / videoAr
+        } else {
+            ch = sh.toFloat()
+            cw = ch * videoAr
+        }
+        val factor = cw / vw
+        return "$vw×$vh → ${cw.roundToInt()}×${ch.roundToInt()} · " +
+            String.format(Locale.US, "%.2f", factor) + "×"
     }
 
     internal fun setFrameMode(mode: Int) {
