@@ -634,7 +634,16 @@ class GlVideoView @JvmOverloads constructor(
             val destX = if (mode == 0) content.width() else 1f
             val destY = if (mode == 0) content.height() else 1f
 
-            val useFilter = upscale != 0 && videoW > 0 && videoH > 0
+            val filterProg = when (upscale) {
+                1 -> pBicubic
+                2 -> pLanczos
+                3 -> pEasu
+                4 -> pAnime
+                else -> 0
+            }
+            val filterReady = filterProg != 0 && (upscale == 3 || pPost != 0) &&
+                (upscale != 3 || pRcas != 0)
+            val useFilter = upscale != 0 && videoW > 0 && videoH > 0 && filterReady
 
             if (!useFilter) {
                 beginPass(pSimple, 0, width, height, destX, destY)
@@ -874,9 +883,14 @@ class GlVideoView @JvmOverloads constructor(
             GLES20.glBindAttribLocation(p, 0, "aPos")
             GLES20.glBindAttribLocation(p, 1, "aUv")
             GLES20.glLinkProgram(p)
+            val ok = IntArray(1)
+            GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, ok, 0)
+            if (ok[0] == 0) {
+                android.util.Log.e("GlVideoView", "link: " + GLES20.glGetProgramInfoLog(p))
+            }
             GLES20.glDeleteShader(vs)
             GLES20.glDeleteShader(fs)
-            return p
+            return if (ok[0] == 0) 0 else p
         }
 
         private fun compile(type: Int, src: String): Int {
