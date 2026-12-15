@@ -32,26 +32,30 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.6.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.7.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: TorrVLC-debug
-          path: TorrVLC-3.6.apk
+          path: TorrVLC-3.7.apk
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.6
-          name: TorrVLC 3.6
+          tag_name: v3.7
+          name: TorrVLC 3.7
           body: |
             Android-плеер для Lampa + TorrServer (libVLC).
 
-            Изменения: убрана передача позиции просмотра обратно в Lampa —
-            плеер просто закрывается, позиция хранится только внутри TorrVLC.
+            Возврат позиции просмотра в Lampa переделан под актуальный контракт
+            lampa-app/LAMPA: RESULT_OK + action org.videolan.vlc.player.result,
+            extra_position/extra_duration (Long, мс), extra_uri + data URI.
+            Просмотр до конца сохраняется как позиция = длительность (серия
+            отмечается завершённой). При переключении серии внутри плеера
+            возвращается позиция исходной серии.
 
-            Всё остальное из 3.5 сохранено: апскейл (Bicubic/Lanczos3/FSR 1.0/Anime4K),
-            «мёртвая зона» сверху для системной шторки, панели на всю ширину.
-          files: TorrVLC-3.6.apk
+            Также исправлен приём стартовой позиции от Lampa: position в мс
+            больше не умножается на 1000 (раньше ломалось продолжение с <100 с).
+          files: TorrVLC-3.7.apk
           make_latest: true

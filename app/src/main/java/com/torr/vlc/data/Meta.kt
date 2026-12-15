@@ -59,11 +59,22 @@ object Meta {
         episodeKeys.firstNotNullOfOrNull { extras[it]?.toIntOrNull() }
 
     fun positionMs(extras: Map<String, String>): Long {
+        // Lampa (Android, generic-ветка) передаёт сразу два поля:
+        //   position        — миллисекунды (timeline.time * 1000)
+        //   precise_position — секунды (timeline.time)
+        // Раньше «position» до 100 с ошибочно считался секундами и умножался на 1000.
+        val posRaw = extras["position"]?.toDoubleOrNull()
+        val preciseRaw = extras["precise_position"]?.toDoubleOrNull()
+        if (posRaw != null && preciseRaw != null && posRaw > 0 && preciseRaw > 0 &&
+            kotlin.math.abs(posRaw - preciseRaw * 1000.0) <= 2500.0
+        ) {
+            return posRaw.toLong()
+        }
         for (k in positionKeys) {
             val raw = extras[k] ?: continue
             val v = raw.toDoubleOrNull() ?: continue
             if (v <= 0) continue
-            // Lampa присылает секунды, иногда миллисекунды
+            // Остальные источники: обычно секунды, иногда миллисекунды
             return if (v > 100_000) v.toLong() else (v * 1000).toLong()
         }
         return 0L

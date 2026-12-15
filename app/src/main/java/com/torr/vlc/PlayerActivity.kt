@@ -118,6 +118,8 @@ class PlayerActivity : AppCompatActivity() {
     private var statTicks = 0
     private var retries = 0
     private var resumeHint = 0L
+    private var launchUrl: String = ""
+    private var launchKey: String = ""
     private var lastBufferingAt = 0L
     private var lastRxBytes = -1L
     private var lastRxAt = 0L
@@ -272,6 +274,8 @@ class PlayerActivity : AppCompatActivity() {
         }
         val s = StreamInfo.parse(url, Meta.headers(intent))
         stream = s
+        launchUrl = url
+        launchKey = s.key
         externalSubs = Meta.subtitles(intent)
 
         val fileParts = TitleParser.parse(s.fileName)
@@ -1287,9 +1291,11 @@ class PlayerActivity : AppCompatActivity() {
     internal fun saveProgress(silent: Boolean = false) {
         flushWatchTime()
         val s = stream ?: return
-        val pos = if (engine.isPlaying || engine.timeMs > 0) engine.timeMs else positionMs
-        if (pos <= 0) return
         val dur = durationMs.coerceAtLeast(engine.lengthMs)
+        var pos = if (engine.isPlaying || engine.timeMs > 0) engine.timeMs else positionMs
+        // Досмотрено: сохраняем позицию в конце, чтобы Lampa отметила серию завершённой
+        if (endReached && dur > 0) pos = dur
+        if (pos <= 0) return
         prefs.savePosition(s.key, pos, dur)
         prefs.lastUrl = s.raw
         val file = files.firstOrNull { it.index == currentIndex }
@@ -1312,6 +1318,46 @@ class PlayerActivity : AppCompatActivity() {
 
     internal fun finishPlayer() {
         saveProgress()
+
+        // Контракт Lampa (lampa-app/LAMPA, MainActivity.handleVlcPlayerResult):
+        //   RESULT_OK + action "org.videolan.vlc.player.result"
+        //   extra_position / extra_duration — Long в миллисекундах
+        //   extra_uri — URL, который Lampa передала при запуске (по нему находится
+        //   элемент плейлиста и обновляется timeline); data URI — дублирует его.
+        //   Дополнительно кладём Int position/duration — для generic-обработчика.
+        val current = stream
+        val sameAsLaunch = launchKey.isNotEmpty() && current != null && current.key == launchKey
+        val len = durationMs.coerceAtLeast(engine.lengthMs)
+        val pos: Long
+        val dur: Long
+        if (sameAsLaunch) {
+            val curPos = if (engine.timeMs > 0) engine.timeMs else positionMs
+            pos = if (endReached && len > 0) len else curPos
+            dur = len
+        } else if (launchKey.isNotEmpty()) {
+            // Внутри плеера переключились на другую серию — отдаём сохранённую
+            // позицию той серии, которую запускала Lampa.
+            pos = prefs.positionFor(launchKey)
+            dur = prefs.durationFor(launchKey)
+        } else {
+            pos = 0
+            dur = 0
+        }
+
+        if (launchUrl.isNotEmpty()) {
+            val data = Intent().apply {
+                action = "org.videolan.vlc.player.result"
+                data = android.net.Uri.parse(launchUrl)
+                putExtra("extra_uri", launchUrl)
+                putExtra("extra_position", pos.coerceAtLeast(0))
+                putExtra("extra_duration", dur.coerceAtLeast(0))
+                putExtra("position", pos.coerceAtLeast(0).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                putExtra("duration", dur.coerceAtLeast(0).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+                putExtra("isEnded", endReached && sameAsLaunch)
+                putExtra("end", endReached && sameAsLaunch)
+            }
+            setResult(RESULT_OK, data)
+        }
         finish()
     }
 
