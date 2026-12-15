@@ -11,8 +11,8 @@ android {
         applicationId = "com.torr.vlc"
         minSdk = 24
         targetSdk = 34
-        versionCode = 26
-        versionName = "3.5"
+        versionCode = 28
+        versionName = "3.6"
         ndk {
             abiFilters += if (project.hasProperty("abiAll")) {
                 listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")

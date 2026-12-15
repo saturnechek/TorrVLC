@@ -32,28 +32,26 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.5.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk TorrVLC-3.6.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: TorrVLC-debug
-          path: TorrVLC-3.5.apk
+          path: TorrVLC-3.6.apk
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.5
-          name: TorrVLC 3.5
+          tag_name: v3.6
+          name: TorrVLC 3.6
           body: |
             Android-плеер для Lampa + TorrServer (libVLC).
 
-            Новое: в панели «Видео» видно фактический масштаб (источник → экран),
-            затемнение и блюр на время панели отключаются — картинку можно сравнивать вживую.
-            FSR 1.0 и Anime4K стали заметнее, шейдеры переписаны без динамических массивов
-            для совместимости с мобильными GPU.
+            Изменения: убрана передача позиции просмотра обратно в Lampa —
+            плеер просто закрывается, позиция хранится только внутри TorrVLC.
 
-            Ранее: выбор апскейла (Bicubic/Lanczos3/FSR/Anime4K), «мёртвая зона» сверху
-            для системной шторки, полная ширина нижних панелей и видимые нижние углы.
-          files: TorrVLC-3.5.apk
+            Всё остальное из 3.5 сохранено: апскейл (Bicubic/Lanczos3/FSR 1.0/Anime4K),
+            «мёртвая зона» сверху для системной шторки, панели на всю ширину.
+          files: TorrVLC-3.6.apk
           make_latest: true

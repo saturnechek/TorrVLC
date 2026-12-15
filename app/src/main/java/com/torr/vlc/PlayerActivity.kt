@@ -118,8 +118,6 @@ class PlayerActivity : AppCompatActivity() {
     private var statTicks = 0
     private var retries = 0
     private var resumeHint = 0L
-    private var launchUrl: String = ""
-    private var launchKey: String = ""
     private var lastBufferingAt = 0L
     private var lastRxBytes = -1L
     private var lastRxAt = 0L
@@ -274,8 +272,6 @@ class PlayerActivity : AppCompatActivity() {
         }
         val s = StreamInfo.parse(url, Meta.headers(intent))
         stream = s
-        launchUrl = url
-        launchKey = s.key
         externalSubs = Meta.subtitles(intent)
 
         val fileParts = TitleParser.parse(s.fileName)
@@ -1316,34 +1312,6 @@ class PlayerActivity : AppCompatActivity() {
 
     internal fun finishPlayer() {
         saveProgress()
-        // Lampa знает только тот эпизод, который запускала. Если внутри переключились —
-        // отдаём сохранённую позицию исходного эпизода.
-        val current = stream
-        val sameAsLaunch = current != null && current.key == launchKey
-        val pos = if (sameAsLaunch) {
-            (if (engine.timeMs > 0) engine.timeMs else positionMs)
-        } else {
-            prefs.positionFor(launchKey)
-        }.coerceAtLeast(0)
-        val dur = if (sameAsLaunch) {
-            durationMs.coerceAtLeast(engine.lengthMs)
-        } else {
-            prefs.durationFor(launchKey)
-        }.coerceAtLeast(0)
-
-        // Отвечаем в формате VLC: Lampa (rabbit) разбирает этот action отдельной,
-        // оттестированной веткой, а не общим «generic» путём.
-        val data = Intent().apply {
-            action = "org.videolan.vlc.player.result"
-            putExtra("extra_uri", launchUrl)
-            putExtra("extra_position", pos)
-            putExtra("extra_duration", dur)
-            putExtra("position", pos.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
-            putExtra("duration", dur.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
-            putExtra("isEnded", endReached && sameAsLaunch)
-            putExtra("end", endReached && sameAsLaunch)
-        }
-        setResult(RESULT_OK, data)
         finish()
     }
 
